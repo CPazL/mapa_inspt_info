@@ -2,106 +2,184 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>Mapa Interactivo</title>
-
-<script src="https://unpkg.com/cytoscape@3.26.0/dist/cytoscape.min.js"></script>
+<title>Mapa de Carrera</title>
 
 <style>
 body {
   margin: 0;
+  font-family: Arial;
   background: #0f172a;
   color: white;
-  font-family: Arial;
 }
 
-#cy {
-  width: 100%;
-  height: 100vh;
+header {
+  text-align: center;
+  padding: 20px;
 }
 
-.info {
-  position: absolute;
-  top: 10px;
-  left: 10px;
+h1 span { color: #38bdf8; }
+
+.progress {
+  width: 80%;
+  height: 10px;
+  background: #1e293b;
+  margin: 10px auto;
+  border-radius: 10px;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: #38bdf8;
+  border-radius: 10px;
+}
+
+.container {
+  display: flex;
+  gap: 20px;
+  padding: 20px;
+}
+
+.col {
+  flex: 1;
   background: #1e293b;
   padding: 10px;
-  border-radius: 8px;
+  border-radius: 10px;
 }
+
+.y1 { border-top: 4px solid #38bdf8; }
+.y2 { border-top: 4px solid #22c55e; }
+.y3 { border-top: 4px solid #f59e0b; }
+
+.materia {
+  background: #0f172a;
+  padding: 10px;
+  margin: 10px 0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.materia:hover {
+  background: #38bdf8;
+  color: black;
+}
+
+.aprobada { background: #22c55e !important; }
+.bloqueada { opacity: 0.3; }
+
 </style>
 </head>
 
 <body>
 
-<div class="info">Click en una materia</div>
-<div id="cy"></div>
+<header>
+<h1>Mapa de <span>Materias</span></h1>
+<div class="progress"><div class="progress-bar" id="barra"></div></div>
+</header>
+
+<div class="container">
+
+<div class="col y1">
+<h3>1° Año</h3>
+
+<div class="materia" onclick="toggle(1)">Análisis I</div>
+<div class="materia" onclick="toggle(2)">Álgebra</div>
+<div class="materia" onclick="toggle(3)">Laboratorio</div>
+<div class="materia" onclick="toggle(4)">Programación I</div>
+<div class="materia" onclick="toggle(5)">Inglés I</div>
+<div class="materia" onclick="toggle(6)">Economía</div>
+<div class="materia" onclick="toggle(7)">Física</div>
+
+</div>
+
+<div class="col y2">
+<h3>2° Año</h3>
+
+<div class="materia" onclick="toggle(8)">Modelos Discretos</div>
+<div class="materia" onclick="toggle(9)">Análisis II</div>
+<div class="materia" onclick="toggle(10)">Programación II</div>
+<div class="materia" onclick="toggle(11)">Sistemas I</div>
+<div class="materia" onclick="toggle(12)">Base de Datos</div>
+<div class="materia" onclick="toggle(13)">Inglés II</div>
+
+</div>
+
+<div class="col y3">
+<h3>3° Año</h3>
+
+<div class="materia" onclick="toggle(14)">Probabilidad Aplicada</div>
+<div class="materia" onclick="toggle(15)">Web</div>
+<div class="materia" onclick="toggle(16)">Programación III</div>
+<div class="materia" onclick="toggle(17)">Sistemas II</div>
+<div class="materia" onclick="toggle(18)">Seminario</div>
+<div class="materia" onclick="toggle(19)">Inglés III</div>
+<div class="materia" onclick="toggle(20)">Problemática</div>
+
+</div>
+
+</div>
 
 <script>
-const cy = cytoscape({
-  container: document.getElementById('cy'),
+let aprobadas = [];
 
-  elements: [
+const correlativas = {
+  8: [2],
+  9: [1],
+  10: [4],
+  12: [4],
+  13: [5],
+  14: [2],
+  16: [10],
+  17: [11],
+  19: [13]
+};
 
-    // ===== 1er Año =====
-    { data: { id: 'mat1', label: 'Análisis I' }},
-    { data: { id: 'mat2', label: 'Álgebra' }},
-    { data: { id: 'mat3', label: 'Programación I' }},
-    { data: { id: 'mat4', label: 'Laboratorio' }},
-    { data: { id: 'mat5', label: 'Inglés I' }},
+function toggle(id) {
 
-    // ===== 2do Año =====
-    { data: { id: 'mat6', label: 'Análisis II' }},
-    { data: { id: 'mat7', label: 'Programación II' }},
-    { data: { id: 'mat8', label: 'Sistemas I' }},
-    { data: { id: 'mat9', label: 'Base de Datos' }},
+  // validar correlativas
+  if (correlativas[id]) {
+    let faltan = correlativas[id].filter(x => !aprobadas.includes(x));
+    if (faltan.length > 0) {
+      alert("Te faltan correlativas");
+      return;
+    }
+  }
 
-    // ===== 3er Año =====
-    { data: { id: 'mat10', label: 'Programación III' }},
-    { data: { id: 'mat11', label: 'Sistemas II' }},
-    { data: { id: 'mat12', label: 'Seminario' }},
+  if (aprobadas.includes(id)) {
+    aprobadas = aprobadas.filter(x => x !== id);
+  } else {
+    aprobadas.push(id);
+  }
 
-    // ===== RELACIONES (correlativas) =====
-    { data: { source: 'mat1', target: 'mat6' }},
-    { data: { source: 'mat3', target: 'mat7' }},
-    { data: { source: 'mat7', target: 'mat10' }},
-    { data: { source: 'mat8', target: 'mat11' }}
+  render();
+}
 
-  ],
+function render() {
+  let materias = document.querySelectorAll(".materia");
 
-  style: [
-    {
-      selector: 'node',
-      style: {
-        'label': 'data(label)',
-        'background-color': '#38bdf8',
-        'text-valign': 'center',
-        'text-halign': 'center',
-        'color': 'black',
-        'width': 50,
-        'height': 50,
-        'font-size': 10
-      }
-    },
-    {
-      selector: 'edge',
-      style: {
-        'width': 2,
-        'line-color': '#94a3b8'
+  materias.forEach((m, i) => {
+    let id = i + 1;
+
+    m.classList.remove("aprobada", "bloqueada");
+
+    if (aprobadas.includes(id)) {
+      m.classList.add("aprobada");
+    }
+
+    if (correlativas[id]) {
+      let faltan = correlativas[id].filter(x => !aprobadas.includes(x));
+      if (faltan.length > 0) {
+        m.classList.add("bloqueada");
       }
     }
-  ],
+  });
 
-  layout: {
-    name: 'breadthfirst',
-    directed: true,
-    padding: 10
-  }
-});
+  let progreso = (aprobadas.length / 20) * 100;
+  document.getElementById("barra").style.width = progreso + "%";
+}
 
-// CLICK
-cy.on('tap', 'node', function(evt){
-  const node = evt.target;
-  alert("Materia: " + node.data('label'));
-});
+render();
 </script>
 
 </body>
