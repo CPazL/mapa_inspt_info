@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Mapa Interactivo</title>
+
+<script src="https://unpkg.com/cytoscape@3.26.0/dist/cytoscape.min.js"></script>
+
+<style>
+body {
+  margin: 0;
+  background: #0f172a;
+  color: white;
+  font-family: Arial;
+}
+
+#cy {
+  width: 100%;
+  height: 100vh;
+}
+
+.info {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: #1e293b;
+  padding: 10px;
+  border-radius: 8px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="info">Click en una materia</div>
+<div id="cy"></div>
+
+<script>
+const cy = cytoscape({
+  container: document.getElementById('cy'),
+
+  elements: [
+
+    // ===== 1er Año =====
+    { data: { id: 'mat1', label: 'Análisis I' }},
+    { data: { id: 'mat2', label: 'Álgebra' }},
+    { data: { id: 'mat3', label: 'Programación I' }},
+    { data: { id: 'mat4', label: 'Laboratorio' }},
+    { data: { id: 'mat5', label: 'Inglés I' }},
+
+    // ===== 2do Año =====
+    { data: { id: 'mat6', label: 'Análisis II' }},
+    { data: { id: 'mat7', label: 'Programación II' }},
+    { data: { id: 'mat8', label: 'Sistemas I' }},
+    { data: { id: 'mat9', label: 'Base de Datos' }},
+
+    // ===== 3er Año =====
+    { data: { id: 'mat10', label: 'Programación III' }},
+    { data: { id: 'mat11', label: 'Sistemas II' }},
+    { data: { id: 'mat12', label: 'Seminario' }},
+
+    // ===== RELACIONES (correlativas) =====
+    { data: { source: 'mat1', target: 'mat6' }},
+    { data: { source: 'mat3', target: 'mat7' }},
+    { data: { source: 'mat7', target: 'mat10' }},
+    { data: { source: 'mat8', target: 'mat11' }}
+
+  ],
+
+  style: [
+    {
+      selector: 'node',
+      style: {
+        'label': 'data(label)',
+        'background-color': '#38bdf8',
+        'text-valign': 'center',
+        'text-halign': 'center',
+        'color': 'black',
+        'width': 50,
+        'height': 50,
+        'font-size': 10
+      }
+    },
+    {
+      selector: 'edge',
+      style: {
+        'width': 2,
+        'line-color': '#94a3b8'
+      }
+    }
+  ],
+
+  layout: {
+    name: 'breadthfirst',
+    directed: true,
+    padding: 10
+  }
+});
+
+// CLICK
+cy.on('tap', 'node', function(evt){
+  const node = evt.target;
+  alert("Materia: " + node.data('label'));
+});
+</script>
+
+</body>
+</html>
